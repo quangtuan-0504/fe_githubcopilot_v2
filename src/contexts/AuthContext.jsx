@@ -12,17 +12,31 @@ export const useAuth = () => {
 }
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+  // MOCK USER - Bỏ qua đăng nhập để test
+  const mockUser = {
+    id: 1,
+    username: 'test_user',
+    email: 'test@example.com',
+    full_name: 'Test User',
+    system_role: 'user', // hoặc 'admin' nếu muốn test trang admin
+    is_active: true
+  }
+  
+  const [user, setUser] = useState(mockUser) // Đặt mock user thay vì null
+  const [loading, setLoading] = useState(false) // Đặt false để bỏ qua loading
 
   useEffect(() => {
-    // Check if user is logged in
-    const token = localStorage.getItem('access_token')
-    const userData = localStorage.getItem('user')
+    // COMMENTED OUT - Bỏ qua kiểm tra đăng nhập
+    // const token = localStorage.getItem('access_token')
+    // const userData = localStorage.getItem('user')
     
-    if (token && userData) {
-      setUser(JSON.parse(userData))
-    }
+    // if (token && userData) {
+    //   setUser(JSON.parse(userData))
+    // }
+    // setLoading(false)
+    
+    // Tự động set mock user
+    setUser(mockUser)
     setLoading(false)
   }, [])
 
