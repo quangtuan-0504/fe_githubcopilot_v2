@@ -21,7 +21,8 @@ function ChatArea({
   const [inputText, setInputText] = useState('')
   const [isThinking, setIsThinking] = useState(false)
   const [answer, setAnswer] = useState('')
-  const [showCollectionSelector, setShowCollectionSelector] = useState(false)
+  const [showPlusMenu, setShowPlusMenu] = useState(false)
+  const [showCollectionModal, setShowCollectionModal] = useState(false)
   const formRef = useRef(null)
   const queryClient = useQueryClient()
 
@@ -155,7 +156,7 @@ function ChatArea({
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setShowCollectionSelector(!showCollectionSelector)}
+                onClick={() => setShowPlusMenu(!showPlusMenu)}
                 className="p-2 text-gpt-gray hover:text-white transition-colors"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -163,13 +164,13 @@ function ChatArea({
                 </svg>
               </button>
               
-              {showCollectionSelector && (
+              {showPlusMenu && (
                 <div className="absolute bottom-full left-0 mb-2 bg-gpt-dark-light border border-gray-600 rounded-lg shadow-lg py-1 min-w-[180px]">
                   <button
                     type="button"
                     onClick={() => {
-                      setShowCollectionSelector(false)
-                      // Open collection selector modal
+                      setShowPlusMenu(false)
+                      setShowCollectionModal(true)
                     }}
                     className="w-full px-4 py-2 text-left text-white hover:bg-gpt-dark-main text-sm"
                   >
@@ -177,6 +178,10 @@ function ChatArea({
                   </button>
                   <button
                     type="button"
+                    onClick={() => {
+                      setShowPlusMenu(false)
+                      // TODO: Implement web search functionality
+                    }}
                     className="w-full px-4 py-2 text-left text-white hover:bg-gpt-dark-main text-sm"
                   >
                     🌐 Web search
@@ -216,13 +221,13 @@ function ChatArea({
       </div>
 
       {/* Collection Selector Modal */}
-      {showCollectionSelector && (
+      {showCollectionModal && (
         <CollectionSelector
           onSelect={(collection) => {
             setSelectedCollection(collection)
-            setShowCollectionSelector(false)
+            setShowCollectionModal(false)
           }}
-          onClose={() => setShowCollectionSelector(false)}
+          onClose={() => setShowCollectionModal(false)}
         />
       )}
     </div>
