@@ -4,7 +4,6 @@ import CollectionSelector from './CollectionSelector'
 import ModelSelector from './ModelSelector'
 import MessageList from './MessageList'
 
-const WS_URL = 'ws://127.0.0.1:8050/api/v1/chats/chat-stream'
 
 function ChatArea({
   chatId,
@@ -41,6 +40,9 @@ function ChatArea({
     setIsThinking(true)
 
     try {
+      // Lấy token từ localStorage hoặc state management
+      const token = localStorage.getItem('access_token') // Hoặc từ context/redux
+      const WS_URL = `ws://127.0.0.1:8050/api/v1/chats/chat-stream?token=${encodeURIComponent(token)}`
       const ws = new WebSocket(WS_URL)
       
       ws.onopen = () => {

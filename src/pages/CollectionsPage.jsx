@@ -16,7 +16,7 @@ function CollectionsPage() {
       case 'your':
         return collectionsAPI.getYourCollections({ collection_name: searchTerm })
       case 'shared':
-        return collectionsAPI.getSharedCollections({ collection_name: searchTerm })
+        return collectionsAPI.getSharedCollections({ collection_name: searchTerm, roles: ['editor', 'viewer'] })
       case 'community':
         return collectionsAPI.getCommunityCollections({ search_name: searchTerm })
       case 'all':

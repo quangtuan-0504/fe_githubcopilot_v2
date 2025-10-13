@@ -9,7 +9,7 @@ function ChatPage() {
   const [chatHistory, setChatHistory] = useState([])
   const [selectedCollection, setSelectedCollection] = useState(null)
   const [selectedFileNames, setSelectedFileNames] = useState([])
-  const [selectedModel, setSelectedModel] = useState('gpt-3.5-turbo')
+  const [selectedModel, setSelectedModel] = useState('aya-expanse-8b')
   const queryClient = useQueryClient()
 
   // Fetch user chats

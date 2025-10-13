@@ -4,6 +4,7 @@ const models = [
   'gpt-4-turbo',
   'claude-3-opus',
   'claude-3-sonnet',
+  'aya-expanse-8b'
 ]
 
 function ModelSelector({ selectedModel, setSelectedModel }) {
