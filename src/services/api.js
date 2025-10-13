@@ -99,7 +99,7 @@ export const collectionsAPI = {
   getYourCollections: (data) => apiClient.post('/collections/get-list-collection-you-created', data),
   getSharedCollections: (data) => apiClient.post('/collections/get-list-collection-shared-you', data),
   getCommunityCollections: (data) => apiClient.post('/collections/get-list-collection-community', data),
-  viewAllCollections: (data) => apiClient.post('/groups/admin/view-all-collections', data),
+  viewAllCollections: (data) => apiClient.post('/collections/admin/view-all-collections', data),
   shareWithUser: (data) => apiClient.post('/collections/share', data),
   shareWithGroup: (data) => apiClient.post('/collections/shares', data),
   deleteCollection: (data) => apiClient.post('/collections/delete-collection', data),
@@ -113,11 +113,15 @@ export const documentsAPI = {
   getDocuments: (data) => apiClient.post('/documents/get-list-docs-collection', data),
   deleteFile: (data) => apiClient.post('/documents/delete-file', data),
   downloadFile: (collectionId, fileId) => {
+    const formData = new FormData();
+    formData.append('collection_id', collectionId);
+    formData.append('file_id', fileId);
     return axios.post(`${API_BASE_URL}/documents/download-file`, 
-      { collection_id: collectionId, file_id: fileId },
+      formData,
       {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('access_token')}`
+          Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+          'Content-Type': 'multipart/form-data'
         },
         responseType: 'blob'
       }
