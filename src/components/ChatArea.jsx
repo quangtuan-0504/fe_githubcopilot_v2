@@ -23,6 +23,8 @@ function ChatArea({
   const [answer, setAnswer] = useState('')
   const [showPlusMenu, setShowPlusMenu] = useState(false)
   const [showCollectionModal, setShowCollectionModal] = useState(false)
+  const [availableFiles, setAvailableFiles] = useState([]) // Danh sách file từ source
+  const [showFileSelector, setShowFileSelector] = useState(false)
   const formRef = useRef(null)
   const queryClient = useQueryClient()
 
@@ -62,7 +64,7 @@ function ChatArea({
       let res_completed = {}
 
       ws.onmessage = (event) => {
-        const message = JSON.parse(event.data)
+        const message = JSON.parse(event.data) // message: {type: 'answer_chunk' | 'source' | 'end_chunk' | 'chat_id', data: string | array}
         
         if (message.type === 'answer_chunk') {
           accumulatedText += message.data
@@ -70,6 +72,10 @@ function ChatArea({
         } else if (message.type === 'source') {
           res_completed['answer'] = accumulatedText
           res_completed['source'] = message.data || []
+          // Cập nhật danh sách file có sẵn từ source
+          if (message.data && message.data.length > 0) {
+            setAvailableFiles(message.data)
+          }
         } else if (message.type === 'end_chunk') {
           setChatHistory((prev) => [
             ...prev,
@@ -99,6 +105,27 @@ function ChatArea({
       console.error('Chat error:', err)
       setIsThinking(false)
     }
+  }
+
+  // Toggle file selection
+  const toggleFileSelection = (fileId) => {
+    setSelectedFileNames((prev) => {
+      if (prev.includes(fileId)) {
+        return prev.filter(id => id !== fileId)
+      } else {
+        return [...prev, fileId]
+      }
+    })
+  }
+
+  // Select all files
+  const selectAllFiles = () => {
+    setSelectedFileNames(availableFiles.map(f => f.file_id))
+  }
+
+  // Deselect all files
+  const deselectAllFiles = () => {
+    setSelectedFileNames([])
   }
 
   return (
@@ -142,12 +169,24 @@ function ChatArea({
                   onClick={() => {
                     setSelectedCollection(null)
                     setSelectedFileNames([])
+                    setAvailableFiles([])
                   }}
                   className="hover:text-gray-300"
                 >
                   ✕
                 </button>
               </div>
+              
+              {/* File Selector Button */}
+              {availableFiles.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowFileSelector(true)}
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-full text-sm flex items-center gap-2 transition-colors"
+                >
+                  📄 Files ({selectedFileNames.length}/{availableFiles.length})
+                </button>
+              )}
             </div>
           )}
 
@@ -229,6 +268,99 @@ function ChatArea({
           }}
           onClose={() => setShowCollectionModal(false)}
         />
+      )}
+
+      {/* File Selector Modal */}
+      {showFileSelector && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-gpt-dark-light rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] flex flex-col">
+            {/* Header */}
+            <div className="p-6 border-b border-gray-700">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-bold text-white">Select Files</h3>
+                <button
+                  onClick={() => setShowFileSelector(false)}
+                  className="text-gpt-gray hover:text-white"
+                >
+                  ✕
+                </button>
+              </div>
+              
+              {/* Action buttons */}
+              <div className="flex gap-2">
+                <button
+                  onClick={selectAllFiles}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors"
+                >
+                  Select All
+                </button>
+                <button
+                  onClick={deselectAllFiles}
+                  className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-sm transition-colors"
+                >
+                  Deselect All
+                </button>
+                <div className="flex-1"></div>
+                <span className="text-gpt-gray text-sm self-center">
+                  {selectedFileNames.length} / {availableFiles.length} selected
+                </span>
+              </div>
+            </div>
+
+            {/* Files List */}
+            <div className="flex-1 overflow-y-auto p-6">
+              <div className="space-y-2">
+                {availableFiles.map((file) => {
+                  const isSelected = selectedFileNames.includes(file.file_id)
+                  return (
+                    <div
+                      key={file.file_id}
+                      onClick={() => toggleFileSelection(file.file_id)}
+                      className={`p-4 rounded-lg border cursor-pointer transition-all ${
+                        isSelected
+                          ? 'bg-blue-600 bg-opacity-20 border-blue-500'
+                          : 'bg-gpt-dark-main border-gray-700 hover:border-gray-600'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        {/* Checkbox */}
+                        <div
+                          className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                            isSelected
+                              ? 'bg-blue-600 border-blue-600'
+                              : 'border-gray-500'
+                          }`}
+                        >
+                          {isSelected && (
+                            <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                          )}
+                        </div>
+                        
+                        {/* File info */}
+                        <div className="flex-1">
+                          <div className="text-white font-medium">{file.file_name}</div>
+                          <div className="text-gpt-gray text-sm">ID: {file.file_id}</div>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="p-6 border-t border-gray-700">
+              <button
+                onClick={() => setShowFileSelector(false)}
+                className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
