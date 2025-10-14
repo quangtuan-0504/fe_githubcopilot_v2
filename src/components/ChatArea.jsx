@@ -28,6 +28,23 @@ function ChatArea({
   const formRef = useRef(null)
   const queryClient = useQueryClient()
 
+  // Kiểm tra chatHistory để lấy danh sách file từ source
+  useEffect(() => {
+    // Tìm message cuối cùng từ assistant có chứa source
+    const lastAssistantMessage = [...chatHistory]
+      .reverse()
+      .find(msg => msg.role === 'assistant' && msg.content?.source)
+    
+    if (lastAssistantMessage?.content?.source && lastAssistantMessage.content.source.length > 0) {
+      setAvailableFiles(lastAssistantMessage.content.source)
+      
+      // Nếu chưa có file nào được chọn, tự động chọn tất cả
+      if (selectedFileNames.length === 0) {
+        setSelectedFileNames(lastAssistantMessage.content.source.map(f => f.file_id))
+      }
+    }
+  }, [chatHistory])
+
   const handleSend = async () => {
     const text = inputText.trim()
     if (!text || isThinking) return
