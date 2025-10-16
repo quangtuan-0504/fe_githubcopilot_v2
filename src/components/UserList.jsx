@@ -33,6 +33,7 @@ function UserList({ users, total, page, limit, onPageChange, onRefetch }) {
       setTogglingUser(userId)
       await usersAPI.enableDisableUser({
         user_id: userId,
+        target_status: !currentStatus,
       })
       alert(`User ${currentStatus ? 'disabled' : 'enabled'} successfully!`)
       onRefetch()
