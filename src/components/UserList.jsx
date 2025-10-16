@@ -31,7 +31,7 @@ function UserList({ users, total, page, limit, onPageChange, onRefetch }) {
   const handleToggleUserStatus = async (userId, currentStatus) => {
     try {
       setTogglingUser(userId)
-      await usersAPI.disableUser({
+      await usersAPI.enableDisableUser({
         user_id: userId,
       })
       alert(`User ${currentStatus ? 'disabled' : 'enabled'} successfully!`)
