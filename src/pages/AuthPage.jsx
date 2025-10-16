@@ -37,7 +37,7 @@ function AuthPage() {
         alert('Đăng ký thành công! Vui lòng đăng nhập.')
       }
     } catch (err) {
-      console.log(err)
+      // console.log(err)
       setError(err.response?.data?.detail || 'Có lỗi xảy ra')
     } finally {
       setLoading(false)
