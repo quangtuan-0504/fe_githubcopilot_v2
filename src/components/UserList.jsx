@@ -4,6 +4,7 @@ import { usersAPI } from '../services/api'
 function UserList({ users, total, page, limit, onPageChange, onRefetch }) {
   const [editingUser, setEditingUser] = useState(null)
   const [selectedRole, setSelectedRole] = useState('')
+  const [togglingUser, setTogglingUser] = useState(null)
 
   const totalPages = Math.ceil(total / limit)
 
@@ -24,6 +25,21 @@ function UserList({ users, total, page, limit, onPageChange, onRefetch }) {
       setSelectedRole('')
     } catch (error) {
       alert('Failed to grant role')
+    }
+  }
+
+  const handleToggleUserStatus = async (userId, currentStatus) => {
+    try {
+      setTogglingUser(userId)
+      await usersAPI.disableUser({
+        user_id: userId,
+      })
+      alert(`User ${currentStatus ? 'disabled' : 'enabled'} successfully!`)
+      onRefetch()
+    } catch (error) {
+      alert('Failed to toggle user status')
+    } finally {
+      setTogglingUser(null)
     }
   }
 
@@ -131,15 +147,32 @@ function UserList({ users, total, page, limit, onPageChange, onRefetch }) {
                       </button>
                     </div>
                   ) : (
-                    <button
-                      onClick={() => {
-                        setEditingUser(user.id)
-                        setSelectedRole(user.system_role)
-                      }}
-                      className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition-colors"
-                    >
-                      Change Role
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          setEditingUser(user.id)
+                          setSelectedRole(user.system_role)
+                        }}
+                        className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition-colors"
+                      >
+                        Change Role
+                      </button>
+                      <button
+                        onClick={() => handleToggleUserStatus(user.id, user.is_active)}
+                        disabled={togglingUser === user.id}
+                        className={`px-3 py-1 rounded text-sm transition-colors ${
+                          user.is_active
+                            ? 'bg-red-600 hover:bg-red-700 text-white'
+                            : 'bg-green-600 hover:bg-green-700 text-white'
+                        } disabled:opacity-50 disabled:cursor-not-allowed`}
+                      >
+                        {togglingUser === user.id 
+                          ? 'Processing...' 
+                          : user.is_active 
+                          ? 'Disable' 
+                          : 'Enable'}
+                      </button>
+                    </div>
                   )}
                 </td>
               </tr>

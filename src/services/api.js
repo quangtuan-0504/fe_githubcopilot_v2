@@ -76,6 +76,7 @@ export const authAPI = {
 export const usersAPI = {
   viewAllUsers: (data) => apiClient.post('/users/admin/view-all-users', data),
   grantRole: (data) => apiClient.post('/users/admin/grant-role', data),
+  disableUser: (data) => apiClient.put('/users/admin/disable-user', data),
 }
 
 // Groups APIs
