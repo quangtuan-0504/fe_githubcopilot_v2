@@ -20,7 +20,8 @@ function CreateGroupModal({ onClose, onSuccess }) {
       await groupsAPI.createGroup(formData)
       onSuccess()
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to create group')
+      // console.log(err)
+      setError(err.response?.data?.message || err.response?.data?.detail || 'Failed to create group')
     } finally {
       setLoading(false)
     }

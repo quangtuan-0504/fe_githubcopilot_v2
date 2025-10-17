@@ -25,6 +25,7 @@ function Sidebar({ chats = [], onNewChat, onSelectChat, onDeleteChat, onRenameCh
 
   // Group chats by date
   const groupedChats = chats.reduce((acc, chat) => {
+    // console.log(chat.update_at)
     const date = formatDate(chat.update_at)
     if (!acc[date]) acc[date] = []
     acc[date].push(chat)

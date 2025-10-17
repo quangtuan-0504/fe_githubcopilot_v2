@@ -88,6 +88,7 @@ export const groupsAPI = {
   getCommunityGroups: (data) => apiClient.post('/groups/get-list-group-community', data),
   viewAllGroups: (data) => apiClient.post('/groups/admin/view-all-groups', data),
   addMember: (data) => apiClient.post('/groups/add-member', data),
+  joinGroup: (data) => apiClient.post('/groups/join-group', data),
   removeMember: (data) => apiClient.post('/groups/remove-member', data),
   viewUsersInGroup: (data) => apiClient.post('/groups/view-users-in-group', data),
   removeGroup: (data) => apiClient.post('/groups/remove-group', data),

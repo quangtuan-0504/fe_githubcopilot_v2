@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { groupsAPI } from '../services/api'
+import { data } from 'autoprefixer'
 
 function GroupCard({ group, activeTab, onDetails, onViewMembers, onRefetch }) {
   const [showMenu, setShowMenu] = useState(false)
@@ -13,17 +14,17 @@ function GroupCard({ group, activeTab, onDetails, onViewMembers, onRefetch }) {
       await groupsAPI.removeGroup({ group_id: group.id })
       onRefetch()
     } catch (error) {
-      alert('Failed to delete group')
+      alert(error.response?.data?.message || error.response?.data?.detail || 'Failed to delete group')
     }
   }
 
   const handleJoin = async () => {
     try {
-      await groupsAPI.addMember({ group_id: group.id, email: '' }) // Join public group
+      await groupsAPI.joinGroup({ group_id: group.id}) // Join public group
       alert('Joined group successfully!')
       onRefetch()
     } catch (error) {
-      alert('Failed to join group')
+      alert(error.response?.data?.message || error.response?.data?.detail || 'Failed to join group')
     }
   }
 
@@ -37,7 +38,7 @@ function GroupCard({ group, activeTab, onDetails, onViewMembers, onRefetch }) {
       alert('Member added successfully!')
       onRefetch()
     } catch (error) {
-      alert('Failed to add member')
+      alert(error.response?.data?.message || error.response?.data?.detail || 'Failed to add member')
     }
   }
 

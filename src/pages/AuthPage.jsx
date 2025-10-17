@@ -38,7 +38,7 @@ function AuthPage() {
       }
     } catch (err) {
       // console.log(err)
-      setError(err.response?.data?.detail || 'Có lỗi xảy ra')
+      setError(err.response?.data?.detail || err.response?.data?.message || 'Có lỗi xảy ra')
     } finally {
       setLoading(false)
     }

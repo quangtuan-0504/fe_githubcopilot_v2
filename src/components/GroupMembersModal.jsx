@@ -1,10 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
 import { groupsAPI } from '../services/api'
+import { useState } from 'react'
 
 function GroupMembersModal({ group, onClose, onRefetch }) {
-  const { data: members, isLoading, refetch } = useQuery({
+  const [localError, setLocalError] = useState('')
+
+  const {
+    data: members,
+    isLoading,
+    isError,
+    error,
+    refetch
+  } = useQuery({
     queryKey: ['groupMembers', group.id],
-    queryFn: () => groupsAPI.viewUsersInGroup({ group_id: group.id }),
+    queryFn: async () => {
+      const res = await groupsAPI.viewUsersInGroup({ group_id: group.id })
+      return res
+    },
   })
 
   const handleRemoveMember = async (email) => {
@@ -15,7 +27,7 @@ function GroupMembersModal({ group, onClose, onRefetch }) {
       refetch()
       onRefetch()
     } catch (error) {
-      alert('Failed to remove member')
+      alert(error.response?.data?.message || error.response?.data?.detail || 'Failed to remove member')
     }
   }
 
@@ -30,6 +42,23 @@ function GroupMembersModal({ group, onClose, onRefetch }) {
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
+          {/* lỗi từ query */}
+          {isError && (
+            <div className="bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded mb-4">
+              {error?.response?.data?.message ||
+                error?.response?.data?.detail ||
+                error?.message ||
+                'Failed to load members'}
+            </div>
+          )}
+
+          {/* lỗi cục bộ khác */}
+          {localError && (
+            <div className="bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded mb-4">
+              {localError}
+            </div>
+          )}
+
           {isLoading ? (
             <div className="text-white text-center">Loading...</div>
           ) : members?.data?.length === 0 ? (
