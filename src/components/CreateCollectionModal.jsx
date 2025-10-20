@@ -33,7 +33,7 @@ function CreateCollectionModal({ onClose, onSuccess }) {
 
       onSuccess()
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to create collection')
+      setError(err.response?.data?.message || err.response?.data?.detail || 'Failed to create collection')
     } finally {
       setLoading(false)
     }

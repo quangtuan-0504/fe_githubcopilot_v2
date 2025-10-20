@@ -25,7 +25,7 @@ function CollectionCard({ collection, activeTab, onShare, onDetails, onViewDocum
       alert('Collection added to your collections!')
       onRefetch()
     } catch (error) {
-      alert('Failed to get collection')
+      alert(error.response?.data?.message || error.response?.data?.detail || 'Failed to get collection')
     }
   }
 
