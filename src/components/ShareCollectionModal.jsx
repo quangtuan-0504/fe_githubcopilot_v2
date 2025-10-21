@@ -9,6 +9,7 @@ function ShareCollectionModal({ collection, onClose, onSuccess }) {
   const [role, setRole] = useState('viewer')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
 
   const { data: groups } = useQuery({
     queryKey: ['yourGroups'],
@@ -20,23 +21,32 @@ function ShareCollectionModal({ collection, onClose, onSuccess }) {
     e.preventDefault()
     setLoading(true)
     setError('')
+    setSuccessMessage('')
 
     try {
+      let response // Nếu không khai báo biến response ở đây, thì bên ngoài if else sẽ không truy cập được biến này
       if (shareType === 'user') {
-        await collectionsAPI.shareWithUser({
+        response = await collectionsAPI.shareWithUser({
           collection_id: collection.collection_id,
           user_email: email,
           role,
         })
       } else {
-        await collectionsAPI.shareWithGroup({
+        response = await collectionsAPI.shareWithGroup({
           collection_id: collection.collection_id,
           group_id: selectedGroup,
           role,
         })
       }
-      alert('Collection shared successfully!')
-      onSuccess()
+      
+      // Hiển thị message từ response
+      const message = response?.message || 'Collection shared successfully!'
+      setSuccessMessage(message)
+      
+      // Tự động đóng modal sau 2 giây
+      setTimeout(() => {
+        onSuccess()
+      }, 2000)
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to share collection')
     } finally {
@@ -55,6 +65,15 @@ function ShareCollectionModal({ collection, onClose, onSuccess }) {
         </div>
 
         <form onSubmit={handleShare} className="p-6 space-y-4">
+          {successMessage && (
+            <div className="bg-green-500/10 border border-green-500 text-green-500 px-4 py-3 rounded flex items-center justify-between">
+              <span>{successMessage}</span>
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+          )}
+
           {error && (
             <div className="bg-red-500/10 border border-red-500 text-red-500 px-4 py-3 rounded">
               {error}
