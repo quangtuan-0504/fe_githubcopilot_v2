@@ -17,12 +17,11 @@ function CollectionCard({ collection, activeTab, onShare, onDetails, onViewDocum
 
   const handleGet = async () => {
     try {
-      await collectionsAPI.shareWithUser({
+      let response
+      response = await collectionsAPI.receiveCollection({
         collection_id: collection.collection_id,
-        user_email: '', // Share with self for public collections
-        role: 'viewer',
       })
-      alert('Collection added to your collections!')
+      alert( response?.message || 'Collection added to your collections!')
       onRefetch()
     } catch (error) {
       alert(error.response?.data?.message || error.response?.data?.detail || 'Failed to get collection')

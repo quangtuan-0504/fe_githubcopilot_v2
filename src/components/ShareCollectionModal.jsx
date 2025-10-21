@@ -46,7 +46,7 @@ function ShareCollectionModal({ collection, onClose, onSuccess }) {
       // Tự động đóng modal sau 2 giây
       setTimeout(() => {
         onSuccess()
-      }, 2000)
+      }, 5000)
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to share collection')
     } finally {

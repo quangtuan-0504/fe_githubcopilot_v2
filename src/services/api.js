@@ -104,6 +104,7 @@ export const collectionsAPI = {
   viewAllCollections: (data) => apiClient.post('/collections/admin/view-all-collections', data),
   shareWithUser: (data) => apiClient.post('/collections/share', data),
   shareWithGroup: (data) => apiClient.post('/collections/shares', data),
+  receiveCollection: (data) => apiClient.post('/collections/receive-collection', data),
   deleteCollection: (data) => apiClient.post('/collections/delete-collection', data),
 }
 
