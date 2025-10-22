@@ -8,7 +8,7 @@ function CollectionCard({ collection, activeTab, onShare, onDetails, onViewDocum
     if (!confirm(`Delete collection "${collection.collection_name}"?`)) return
 
     try {
-      await collectionsAPI.deleteCollection({ collection_id: collection.collection_id })
+      await collectionsAPI.ownerDeleteCollection({ collection_id: collection.collection_id })
       onRefetch()
     } catch (error) {
       alert('Failed to delete collection')

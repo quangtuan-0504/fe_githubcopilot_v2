@@ -105,7 +105,7 @@ export const collectionsAPI = {
   shareWithUser: (data) => apiClient.post('/collections/share', data),
   shareWithGroup: (data) => apiClient.post('/collections/shares', data),
   receiveCollection: (data) => apiClient.post('/collections/receive-collection', data),
-  deleteCollection: (data) => apiClient.post('/collections/delete-collection', data),
+  ownerDeleteCollection: (data) => apiClient.post('/collections/owner-delete-collection', data),
 }
 
 // Documents APIs
