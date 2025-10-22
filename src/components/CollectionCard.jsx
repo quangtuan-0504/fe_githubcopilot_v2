@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { collectionsAPI } from '../services/api'
 
 function CollectionCard({ collection, activeTab, onShare, onDetails, onViewDocuments, onRefetch }) {
+  const navigate = useNavigate()
   const [showMenu, setShowMenu] = useState(false)
 
   const handleDelete = async () => {
@@ -28,10 +30,14 @@ function CollectionCard({ collection, activeTab, onShare, onDetails, onViewDocum
     }
   }
 
+  const handleViewFiles = () => {
+    navigate(`/collections/${collection.collection_id}/files/${encodeURIComponent(collection.collection_name)}`)
+  }
+
   return (
     <div
       className="bg-gpt-dark-light rounded-lg p-6 border border-gray-700 hover:border-blue-500 transition-all cursor-pointer"
-      onClick={onViewDocuments}
+      onClick={handleViewFiles}
     >
       {/* Header with menu */}
       <div className="flex items-start justify-between mb-3">

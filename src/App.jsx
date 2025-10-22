@@ -4,6 +4,7 @@ import HomePage from './pages/HomePage'
 import AuthPage from './pages/AuthPage'
 import ChatPage from './pages/ChatPage'
 import CollectionsPage from './pages/CollectionsPage'
+import CollectionFilesPage from './pages/CollectionFilesPage'
 import GroupsPage from './pages/GroupsPage'
 import UsersPage from './pages/UsersPage'
 
@@ -47,6 +48,14 @@ function App() {
         element={
           <PrivateRoute>
             <CollectionsPage />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/collections/:collectionId/files/:collectionName"
+        element={
+          <PrivateRoute>
+            <CollectionFilesPage />
           </PrivateRoute>
         }
       />
