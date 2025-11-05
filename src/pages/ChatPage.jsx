@@ -29,7 +29,12 @@ function ChatPage() {
     try {
       const response = await chatAPI.getChatHistory(selectedChatId)
       setChatId(selectedChatId)
-      setChatHistory(response.data.history || [])
+      // Handle new API format with message array
+      const formattedHistory = (response.data.history || []).map(msg => ({
+        role: msg.role,
+        content: msg.content
+      }))
+      setChatHistory(formattedHistory)
     } catch (error) {
       console.error('Error loading chat:', error)
     }

@@ -11,7 +11,10 @@ function MessageList({ messages, streamingAnswer, isThinking }) {
         <Message
           message={{
             role: 'assistant',
-            content: { answer: streamingAnswer, source: [] },
+            content: { 
+              message: [{ type: 'text', text: streamingAnswer }],
+              source: [] 
+            },
           }}
           isStreaming
         />
@@ -40,11 +43,34 @@ function MessageList({ messages, streamingAnswer, isThinking }) {
 function Message({ message, isStreaming = false }) {
   const [copied, setCopied] = useState(false)
   const isUser = message.role === 'user'
-  const content = typeof message.content === 'string' ? message.content : message.content.answer
-  const sources = typeof message.content === 'object' ? message.content.source : []
+  
+  // Handle new message format
+  let textContent = ''
+  let imageUrls = []
+  let sources = []
+
+  if (typeof message.content === 'string') {
+    // Legacy format
+    textContent = message.content
+  } else if (message.content?.message) {
+    // New format with message array
+    const messageArray = message.content.message
+    messageArray.forEach(item => {
+      if (item.type === 'text') {
+        textContent += item.text
+      } else if (item.type === 'image_url') {
+        imageUrls.push(item.image_url)
+      }
+    })
+    sources = message.content.source || []
+  } else if (message.content?.answer) {
+    // Legacy assistant format
+    textContent = message.content.answer
+    sources = message.content.source || []
+  }
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(content)
+    navigator.clipboard.writeText(textContent)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -63,7 +89,24 @@ function Message({ message, isStreaming = false }) {
         <div className={`p-4 rounded-lg ${
           isUser ? 'bg-green-700' : 'bg-gpt-dark-light'
         }`}>
-          <div className="text-white whitespace-pre-wrap">{content}</div>
+          {/* Text content */}
+          {textContent && (
+            <div className="text-white whitespace-pre-wrap">{textContent}</div>
+          )}
+
+          {/* Images */}
+          {imageUrls.length > 0 && (
+            <div className={`flex flex-wrap gap-2 ${textContent ? 'mt-3' : ''}`}>
+              {imageUrls.map((url, idx) => (
+                <img
+                  key={idx}
+                  src={url}
+                  alt={`Image ${idx + 1}`}
+                  className="max-w-xs max-h-60 rounded-lg border border-gray-600 object-contain"
+                />
+              ))}
+            </div>
+          )}
           
           {/* Sources */}
           {sources && sources.length > 0 && (
@@ -84,7 +127,7 @@ function Message({ message, isStreaming = false }) {
         </div>
 
         {/* Copy button */}
-        {!isUser && !isStreaming && (
+        {!isUser && !isStreaming && textContent && (
           <button
             onClick={handleCopy}
             className="mt-2 text-xs text-gpt-gray hover:text-white transition-colors"

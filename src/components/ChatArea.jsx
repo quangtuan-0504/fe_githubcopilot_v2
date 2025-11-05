@@ -25,7 +25,9 @@ function ChatArea({
   const [showCollectionModal, setShowCollectionModal] = useState(false)
   const [availableFiles, setAvailableFiles] = useState([]) // Danh sách file từ source
   const [showFileSelector, setShowFileSelector] = useState(false)
+  const [selectedImages, setSelectedImages] = useState([]) // Array of base64 images
   const formRef = useRef(null)
+  const fileInputRef = useRef(null)
   const queryClient = useQueryClient()
 
   // Kiểm tra chatHistory để lấy danh sách file từ source
@@ -33,7 +35,12 @@ function ChatArea({
     // Tìm message cuối cùng từ assistant có chứa source
     const lastAssistantMessage = [...chatHistory]
       .reverse()
-      .find(msg => msg.role === 'assistant' && msg.content?.source)
+      .find(msg => {
+        if (msg.role !== 'assistant') return false
+        // Handle new format: content.message is array, find source in content
+        if (msg.content?.source) return true
+        return false
+      })
     
     if (lastAssistantMessage?.content?.source && lastAssistantMessage.content.source.length > 0) {
       setAvailableFiles(lastAssistantMessage.content.source)
@@ -51,12 +58,30 @@ function ChatArea({
 
     const isInitial = !chatId
 
+    // Build message content in new format
+    const messageContent = {
+      message: [
+        { type: 'text', text: text }
+      ]
+    }
+
+    // Add images to message content
+    if (selectedImages.length > 0) {
+      selectedImages.forEach(imgBase64 => {
+        messageContent.message.push({
+          type: 'image_url',
+          image_url: imgBase64
+        })
+      })
+    }
+
     // Add user message
     setChatHistory((prev) => [
       ...prev,
-      { role: 'user', content: text },
+      { role: 'user', content: messageContent },
     ])
     setInputText('')
+    setSelectedImages([]) // Clear selected images after sending
     setIsThinking(true)
 
     try {
@@ -73,6 +98,7 @@ function ChatArea({
             collectionId: selectedCollection?.collection_id,
             fileIds: selectedFileNames,
             modelName: selectedModel,
+            images: selectedImages, // Add images array to request
           })
         )
       }
@@ -87,7 +113,8 @@ function ChatArea({
           accumulatedText += message.data
           setAnswer(accumulatedText)
         } else if (message.type === 'source') {
-          res_completed['answer'] = accumulatedText
+          // Build response in new format
+          res_completed['message'] = [{ type: 'text', text: accumulatedText }]
           res_completed['source'] = message.data || []
           // Cập nhật danh sách file có sẵn từ source
           if (message.data && message.data.length > 0) {
@@ -143,6 +170,33 @@ function ChatArea({
   // Deselect all files
   const deselectAllFiles = () => {
     setSelectedFileNames([])
+  }
+
+  // Handle image selection
+  const handleImageSelect = (e) => {
+    const files = Array.from(e.target.files)
+    if (files.length === 0) return
+
+    // Convert images to base64
+    Promise.all(
+      files.map(file => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result)
+          reader.onerror = reject
+          reader.readAsDataURL(file)
+        })
+      })
+    ).then(base64Images => {
+      setSelectedImages(prev => [...prev, ...base64Images])
+    }).catch(error => {
+      console.error('Error reading images:', error)
+    })
+  }
+
+  // Remove image
+  const removeImage = (index) => {
+    setSelectedImages(prev => prev.filter((_, i) => i !== index))
   }
 
   return (
@@ -207,6 +261,28 @@ function ChatArea({
             </div>
           )}
 
+          {/* Selected Images Preview */}
+          {selectedImages.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-2">
+              {selectedImages.map((imgBase64, index) => (
+                <div key={index} className="relative group">
+                  <img 
+                    src={imgBase64} 
+                    alt={`Selected ${index + 1}`}
+                    className="h-20 w-20 object-cover rounded-lg border-2 border-gray-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeImage(index)}
+                    className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="flex items-end gap-2 bg-gpt-dark-main rounded-lg p-2">
             {/* Plus button */}
             <div className="relative">
@@ -231,6 +307,16 @@ function ChatArea({
                     className="w-full px-4 py-2 text-left text-white hover:bg-gpt-dark-main text-sm"
                   >
                     📚 Choose collection
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPlusMenu(false)
+                      fileInputRef.current?.click()
+                    }}
+                    className="w-full px-4 py-2 text-left text-white hover:bg-gpt-dark-main text-sm"
+                  >
+                    🖼️ Add images
                   </button>
                   <button
                     type="button"
@@ -286,6 +372,16 @@ function ChatArea({
           onClose={() => setShowCollectionModal(false)}
         />
       )}
+
+      {/* Hidden file input for image selection */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={handleImageSelect}
+        className="hidden"
+      />
 
       {/* File Selector Modal */}
       {showFileSelector && (
