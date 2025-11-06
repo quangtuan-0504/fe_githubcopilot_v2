@@ -1,6 +1,8 @@
 import { useState } from 'react'
 
 function MessageList({ messages, streamingAnswer, isThinking }) {
+  console.log('MessageList render:', { streamingAnswer, isThinking, length: streamingAnswer?.length })
+  
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
       {messages.map((message, index) => (

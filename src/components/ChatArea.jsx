@@ -83,6 +83,7 @@ function ChatArea({
     setInputText('')
     setSelectedImages([]) // Clear selected images after sending
     setIsThinking(true)
+    setAnswer('') // Reset answer before starting new stream
 
     try {
       // Lấy token từ localStorage hoặc state management
@@ -95,6 +96,7 @@ function ChatArea({
       let res_completed = {}
       
       ws.onopen = () => {
+        console.log('WebSocket connected')
         ws.send(
           JSON.stringify({
             question: text,
@@ -109,11 +111,17 @@ function ChatArea({
 
       ws.onmessage = (event) => {
         const message = JSON.parse(event.data) // message: {type: 'answer_chunk' | 'source' | 'end_chunk' | 'chat_id', data: string | array}
+        console.log('WebSocket message received:', message)
         
         if (message.type === 'answer_chunk') {
           accumulatedText += message.data
+          console.log('Accumulated text:', accumulatedText)
           // Force update state to trigger re-render for streaming effect
-          setAnswer(prev => prev + message.data)
+          setAnswer(prev => {
+            const newAnswer = prev + message.data
+            console.log('Setting answer to:', newAnswer)
+            return newAnswer
+          })
         } else if (message.type === 'source') {
           // Build response in new format
           res_completed['message'] = [{ type: 'text', text: accumulatedText }]
