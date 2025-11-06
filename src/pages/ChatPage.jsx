@@ -35,6 +35,11 @@ function ChatPage() {
         content: msg.content
       }))
       setChatHistory(formattedHistory)
+      
+      // Reset collection and files khi chuyển chat (Vấn đề 1)
+      // KHÔNG tự động restore collection, để user tự chọn (Vấn đề 3)
+      setSelectedCollection(null)
+      setSelectedFileNames([])
     } catch (error) {
       console.error('Error loading chat:', error)
     }

@@ -31,27 +31,62 @@ function ChatArea({
   const fileInputRef = useRef(null)
   const queryClient = useQueryClient()
 
-  // Kiểm tra chatHistory để lấy danh sách file từ source
-  // useEffect(() => {
-  //   // Tìm message cuối cùng từ assistant có chứa source
-  //   const lastAssistantMessage = [...chatHistory]
-  //     .reverse()
-  //     .find(msg => {
-  //       if (msg.role !== 'assistant') return false
-  //       // Handle new format: content.message is array, find source in content
-  //       if (msg.content?.source) return true
-  //       return false
-  //     })
+  // Kiểm tra chatHistory để lấy danh sách file từ source khi nhận câu trả lời mới
+  useEffect(() => {
+    // Tìm message cuối cùng từ assistant có chứa source
+    const lastAssistantMessage = [...chatHistory]
+      .reverse()
+      .find(msg => {
+        if (msg.role !== 'assistant') return false
+        // Handle new format: content.message is array, find source in content
+        if (msg.content?.source) return true
+        return false
+      })
     
-  //   if (lastAssistantMessage?.content?.source && lastAssistantMessage.content.source.length > 0) {
-  //     setAvailableFiles(lastAssistantMessage.content.source)
+    if (lastAssistantMessage?.content?.source && lastAssistantMessage.content.source.length > 0) {
+      // Chỉ update availableFiles khi collection hiện tại khớp với collection trong message
+      // Điều này xảy ra khi nhận câu trả lời mới
+      const isMatchingCollection = selectedCollection?.collection_id === lastAssistantMessage.content.collection_id
       
-  //     // Nếu chưa có file nào được chọn, tự động chọn tất cả
-  //     if (selectedFileNames.length === 0) {
-  //       setSelectedFileNames(lastAssistantMessage.content.source.map(f => f.file_id))
-  //     }
-  //   }
-  // }, [chatHistory])
+      if (isMatchingCollection) {
+        setAvailableFiles(lastAssistantMessage.content.source)
+        // Tự động chọn tất cả files khi nhận câu trả lời mới
+        if (selectedFileNames.length === 0) {
+          setSelectedFileNames(lastAssistantMessage.content.source.map(f => f.file_id))
+        }
+      }
+    }
+  }, [chatHistory])
+  
+  // Khi user chọn collection từ modal, kiểm tra xem có khớp với collection_id trong lượt cuối không
+  // Nếu khớp thì restore files từ lượt cuối đó (Vấn đề 2 & 3)
+  useEffect(() => {
+    if (!selectedCollection) {
+      // Khi bỏ chọn collection, CHỈ reset selectedFileNames
+      // KHÔNG reset availableFiles để giữ lại files từ câu trả lời cuối (Vấn đề 2)
+      setSelectedFileNames([])
+      return
+    }
+    
+    // Tìm message cuối cùng từ assistant có chứa source
+    const lastAssistantMessage = [...chatHistory]
+      .reverse()
+      .find(msg => msg.role === 'assistant' && msg.content?.source)
+    
+    // Kiểm tra xem collection được chọn có trùng với collection trong lượt cuối không
+    if (lastAssistantMessage?.content?.collection_id === selectedCollection.collection_id) {
+      // Trùng khớp! Restore files từ source của lượt cuối (Vấn đề 2 & 3)
+      if (lastAssistantMessage.content.source && lastAssistantMessage.content.source.length > 0) {
+        setAvailableFiles(lastAssistantMessage.content.source)
+        // Tự động chọn tất cả files từ lượt cuối
+        setSelectedFileNames(lastAssistantMessage.content.source.map(f => f.file_id))
+      }
+    } else {
+      // Không trùng khớp, reset files (chọn collection khác)
+      setAvailableFiles([])
+      setSelectedFileNames([])
+    }
+  }, [selectedCollection])
 
   const handleSend = async () => {
     const text = inputText.trim()
@@ -130,6 +165,10 @@ function ChatArea({
           // Build response in new format
           res_completed['message'] = [{ type: 'text', text: accumulatedText }]
           res_completed['source'] = message.data || []
+          // Lưu collection_id vào response (Vấn đề 3)
+          if (selectedCollection?.collection_id) {
+            res_completed['collection_id'] = selectedCollection.collection_id
+          }
           // Cập nhật danh sách file có sẵn từ source
           if (message.data && message.data.length > 0) {
             setAvailableFiles(message.data)
@@ -261,7 +300,8 @@ function ChatArea({
                   onClick={() => {
                     setSelectedCollection(null)
                     setSelectedFileNames([])
-                    setAvailableFiles([])
+                    // Không reset availableFiles để giữ lại files từ câu trả lời cuối (Vấn đề 2)
+                    // setAvailableFiles([])
                   }}
                   className="hover:text-gray-300"
                 >
