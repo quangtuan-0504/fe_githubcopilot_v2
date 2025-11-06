@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { flushSync } from 'react-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import CollectionSelector from './CollectionSelector'
 import ModelSelector from './ModelSelector'
@@ -117,10 +118,13 @@ function ChatArea({
           accumulatedText += message.data
           console.log('Accumulated text:', accumulatedText)
           // Force update state to trigger re-render for streaming effect
-          setAnswer(prev => {
-            const newAnswer = prev + message.data
-            console.log('Setting answer to:', newAnswer)
-            return newAnswer
+          // Use flushSync to force immediate re-render (disable automatic batching)
+          flushSync(() => {
+            setAnswer(prev => {
+              const newAnswer = prev + message.data
+              console.log('Setting answer to:', newAnswer)
+              return newAnswer
+            })
           })
         } else if (message.type === 'source') {
           // Build response in new format

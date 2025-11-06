@@ -12,6 +12,7 @@ function MessageList({ messages, streamingAnswer, isThinking }) {
       {isThinking && (
         streamingAnswer ? (
           <Message
+            key="streaming-message"
             message={{
               role: 'assistant',
               content: { 
@@ -70,6 +71,8 @@ function Message({ message, isStreaming = false }) {
     textContent = message.content.answer
     sources = message.content.source || []
   }
+
+  console.log('Message render:', { isStreaming, textContent: textContent.substring(0, 50) })
 
   const handleCopy = () => {
     navigator.clipboard.writeText(textContent)
