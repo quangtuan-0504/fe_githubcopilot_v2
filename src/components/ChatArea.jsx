@@ -90,6 +90,10 @@ function ChatArea({
       const WS_URL = `ws://127.0.0.1:8050/api/v1/chats/chat-stream?token=${encodeURIComponent(token)}`
       const ws = new WebSocket(WS_URL)
       
+      // Initialize variables for this WebSocket session
+      let accumulatedText = ''
+      let res_completed = {}
+      
       ws.onopen = () => {
         ws.send(
           JSON.stringify({
@@ -103,15 +107,13 @@ function ChatArea({
         )
       }
 
-      let accumulatedText = ''
-      let res_completed = {}
-
       ws.onmessage = (event) => {
         const message = JSON.parse(event.data) // message: {type: 'answer_chunk' | 'source' | 'end_chunk' | 'chat_id', data: string | array}
         
         if (message.type === 'answer_chunk') {
           accumulatedText += message.data
-          setAnswer(accumulatedText)
+          // Force update state to trigger re-render for streaming effect
+          setAnswer(prev => prev + message.data)
         } else if (message.type === 'source') {
           // Build response in new format
           res_completed['message'] = [{ type: 'text', text: accumulatedText }]
@@ -121,6 +123,14 @@ function ChatArea({
             setAvailableFiles(message.data)
           }
         } else if (message.type === 'end_chunk') {
+          // Ensure we have the complete message before adding to history
+          if (!res_completed['message']) {
+            res_completed['message'] = [{ type: 'text', text: accumulatedText }]
+          }
+          if (!res_completed['source']) {
+            res_completed['source'] = []
+          }
+          
           setChatHistory((prev) => [
             ...prev,
             { role: 'assistant', content: { ...res_completed } },
@@ -130,7 +140,6 @@ function ChatArea({
           formRef.current?.reset()
         } else if (message.type === 'chat_id') {
           setChatId(message.data)
-          ws.close()
           if (isInitial) {
             onChatCreated()
           }

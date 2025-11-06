@@ -7,34 +7,34 @@ function MessageList({ messages, streamingAnswer, isThinking }) {
         <Message key={index} message={message} />
       ))}
       
-      {isThinking && streamingAnswer && (
-        <Message
-          message={{
-            role: 'assistant',
-            content: { 
-              message: [{ type: 'text', text: streamingAnswer }],
-              source: [] 
-            },
-          }}
-          isStreaming
-        />
-      )}
-      
-      {isThinking && !streamingAnswer && (
-        <div className="flex items-start gap-4">
-          <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
-            AI
-          </div>
-          <div className="flex-1">
-            <div className="bg-gpt-dark-light p-4 rounded-lg">
-              <div className="flex gap-1">
-                <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+      {isThinking && (
+        streamingAnswer ? (
+          <Message
+            message={{
+              role: 'assistant',
+              content: { 
+                message: [{ type: 'text', text: streamingAnswer }],
+                source: [] 
+              },
+            }}
+            isStreaming
+          />
+        ) : (
+          <div className="flex items-start gap-4">
+            <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+              AI
+            </div>
+            <div className="flex-1">
+              <div className="bg-gpt-dark-light p-4 rounded-lg">
+                <div className="flex gap-1">
+                  <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                  <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                  <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )
       )}
     </div>
   )
