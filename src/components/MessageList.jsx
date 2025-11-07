@@ -52,24 +52,34 @@ function Message({ message, isStreaming = false }) {
   let imageUrls = []
   let sources = []
 
-  if (typeof message.content === 'string') {
-    // Legacy format
-    textContent = message.content
-  } else if (message.content?.message) {
-    // New format with message array
-    const messageArray = message.content.message
-    messageArray.forEach(item => {
-      if (item.type === 'text') {
-        textContent += item.text
-      } else if (item.type === 'image_url') {
-        imageUrls.push(item.image_url)
-      }
-    })
-    sources = message.content.source || []
-  } else if (message.content?.answer) {
-    // Legacy assistant format
-    textContent = message.content.answer
-    sources = message.content.source || []
+  // Parse content if it's a JSON string
+  let parsedContent = message.content
+  if (typeof parsedContent === 'string') {
+    try {
+      parsedContent = JSON.parse(parsedContent)
+    } catch (e) {
+      // If parsing fails, treat as plain text
+      textContent = parsedContent
+      parsedContent = null
+    }
+  }
+
+  if (parsedContent) {
+    if (parsedContent.message && Array.isArray(parsedContent.message)) {
+      // New format with message array
+      parsedContent.message.forEach(item => {
+        if (item.type === 'text') {
+          textContent += item.text
+        } else if (item.type === 'image_url') {
+          imageUrls.push(item.image_url)
+        }
+      })
+      sources = parsedContent.source || []
+    } else if (parsedContent.answer) {
+      // Legacy assistant format
+      textContent = parsedContent.answer
+      sources = parsedContent.source || []
+    }
   }
 
   console.log('Message render:', { isStreaming, textContent: textContent.substring(0, 50) })

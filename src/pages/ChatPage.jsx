@@ -30,10 +30,24 @@ function ChatPage() {
       const response = await chatAPI.getChatHistory(selectedChatId)
       setChatId(selectedChatId)
       // Handle new API format with message array
-      const formattedHistory = (response.data.history || []).map(msg => ({
-        role: msg.role,
-        content: msg.content
-      }))
+      const formattedHistory = (response.data.history || []).map(msg => {
+        let content = msg.content
+        
+        // Parse content if it's a JSON string
+        if (typeof content === 'string') {
+          try {
+            content = JSON.parse(content)
+          } catch (e) {
+            // If parsing fails, keep as string (legacy format)
+            content = content
+          }
+        }
+        
+        return {
+          role: msg.role,
+          content: content
+        }
+      })
       setChatHistory(formattedHistory)
       
       // Reset collection and files khi chuyển chat (Vấn đề 1)
