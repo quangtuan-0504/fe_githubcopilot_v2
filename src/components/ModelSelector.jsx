@@ -5,7 +5,8 @@ const models = [
   'claude-3-opus',
   'claude-3-sonnet',
   'aya-expanse-8b',
-  'qwen3-vl:2b'
+  'qwen3-vl:2b',
+  'gpt-6-luna'
 ]
 
 function ModelSelector({ selectedModel, setSelectedModel }) {
