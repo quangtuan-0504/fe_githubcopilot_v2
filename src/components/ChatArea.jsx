@@ -130,7 +130,9 @@ function ChatArea({
       // Initialize variables for this WebSocket session
       let accumulatedText = ''
       let res_completed = {}
-      
+      let isEnded = false
+      let hasError = false
+
       ws.onopen = () => {
         console.log('WebSocket connected')
         ws.send(
@@ -146,7 +148,7 @@ function ChatArea({
       }
 
       ws.onmessage = (event) => {
-        const message = JSON.parse(event.data) // message: {type: 'answer_chunk' | 'source' | 'end_chunk' | 'chat_id', data: string | array}
+        const message = JSON.parse(event.data) // message: {type: 'answer_chunk' | 'source' | 'source_images' | 'end_chunk' | 'chat_id' | 'error', data: string | array}
         console.log('WebSocket message received:', message)
         
         if (message.type === 'answer_chunk') {
@@ -173,7 +175,28 @@ function ChatArea({
           if (message.data && message.data.length > 0) {
             setAvailableFiles(message.data)
           }
+        } else if (message.type === 'source_images') {
+          // Ảnh base64 của các chunk nguồn (đến sau 'source', trước 'end_chunk')
+          if (Array.isArray(message.data) && message.data.length > 0) {
+            res_completed['source_images'] = message.data
+          }
+        } else if (message.type === 'error') {
+          // Chỉ hiển thị lỗi đầu tiên của phiên WebSocket
+          if (hasError) return
+          hasError = true
+          const errorContent = { error: message.data || 'Đã xảy ra lỗi' }
+          // Lỗi giữa chừng: giữ lại phần câu trả lời đã stream được
+          if (!isEnded && accumulatedText) {
+            errorContent['message'] = [{ type: 'text', text: accumulatedText }]
+          }
+          setChatHistory((prev) => [
+            ...prev,
+            { role: 'assistant', content: errorContent },
+          ])
+          setIsThinking(false)
+          setAnswer('')
         } else if (message.type === 'end_chunk') {
+          isEnded = true
           // Ensure we have the complete message before adding to history
           if (!res_completed['message']) {
             res_completed['message'] = [{ type: 'text', text: accumulatedText }]

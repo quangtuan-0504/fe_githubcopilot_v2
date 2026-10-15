@@ -51,6 +51,8 @@ function Message({ message, isStreaming = false }) {
   let textContent = ''
   let imageUrls = []
   let sources = []
+  let sourceImages = []
+  let errorText = ''
 
   // Parse content if it's a JSON string
   let parsedContent = message.content
@@ -80,6 +82,8 @@ function Message({ message, isStreaming = false }) {
       textContent = parsedContent.answer
       sources = parsedContent.source || []
     }
+    sourceImages = parsedContent.source_images || []
+    errorText = parsedContent.error || ''
   }
 
   console.log('Message render:', { isStreaming, textContent: textContent.substring(0, 50) })
@@ -137,6 +141,27 @@ function Message({ message, isStreaming = false }) {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Source images */}
+          {sourceImages.length > 0 && (
+            <div className={`flex flex-wrap gap-2 ${sources.length > 0 ? 'mt-3' : 'mt-3 pt-3 border-t border-gray-600'}`}>
+              {sourceImages.map((img, idx) => (
+                <img
+                  key={idx}
+                  src={img.startsWith('data:') ? img : `data:image/png;base64,${img}`}
+                  alt={`Source image ${idx + 1}`}
+                  className="max-w-xs max-h-60 rounded-lg border border-gray-600 object-contain"
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Error */}
+          {errorText && (
+            <div className={`text-red-400 ${textContent ? 'mt-3 pt-3 border-t border-gray-600' : ''}`}>
+              ⚠️ {errorText}
             </div>
           )}
         </div>
